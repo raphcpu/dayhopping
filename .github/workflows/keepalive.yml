@@ -1,0 +1,21 @@
+# Hält die kostenlose Supabase-Datenbank wach. Supabase pausiert Projekte nach
+# 7 Tagen ohne Zugriff; dann zeigt DayHop nur noch einen schwarzen Bildschirm.
+name: Supabase wachhalten
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *' # alle 3 Tage
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Datenbank anfragen
+        env:
+          URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL || 'https://fbjekdcvzfefwwnjlyrh.supabase.co' }}
+          KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_oNs39mriXVQiLInCdfsTqw_LLlA7HB1' }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/stations?select=id&limit=1" -H "apikey: $KEY")
+          echo "Antwort: $code"
+          test "$code" = 200
